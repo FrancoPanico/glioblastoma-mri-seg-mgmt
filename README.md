@@ -1,1 +1,0 @@
-# glioblastoma-mri-seg-mgmt
