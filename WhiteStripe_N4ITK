@@ -1,0 +1,7 @@
+**OUTPUT SU GOOGLE DRIVE**
+dentro ogni cartella paziente trovi:
+- t1.nii.gz, t1ce.nii.gz, t2.nii.gz, flair.nii.gz: i volumi normalizzati con WhiteStripe (float32), cioè il vero output della normalizzazione.   
+- brain_mask_t1.nii.gz, brain_mask_t1ce.nii.gz, brain_mask_t2.nii.gz, brain_mask_flair.nii.gz: le maschere binarie (uint8) dei voxel cerebrali validi usate per stimare i parametri e applicare la normalizzazione.   
+- seg.nii.gz: la maschera di segmentazione del tumore (copiata per comodità quando presente per quel paziente).
+
+link --> https://drive.google.com/drive/folders/1OmdFvaqf_nFliZ7y_rYkjolF2T0LVOiF?usp=sharing
