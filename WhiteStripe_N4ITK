@@ -4,4 +4,4 @@ dentro ogni cartella paziente trovi:
 - brain_mask_t1.nii.gz, brain_mask_t1ce.nii.gz, brain_mask_t2.nii.gz, brain_mask_flair.nii.gz: le maschere binarie (uint8) dei voxel cerebrali validi usate per stimare i parametri e applicare la normalizzazione.   
 - seg.nii.gz: la maschera di segmentazione del tumore (copiata per comodità quando presente per quel paziente).
 
-link --> https://drive.google.com/drive/folders/1OmdFvaqf_nFliZ7y_rYkjolF2T0LVOiF?usp=sharing
+link --> https://drive.google.com/drive/folders/1B156_EM7Dd-z_cCUFpQQ8vcNkHauEmJ2?usp=sharing
