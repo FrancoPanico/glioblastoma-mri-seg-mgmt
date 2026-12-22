@@ -4,4 +4,12 @@ dentro ogni cartella paziente trovi:
 - brain_mask_t1.nii.gz, brain_mask_t1ce.nii.gz, brain_mask_t2.nii.gz, brain_mask_flair.nii.gz: le maschere binarie (uint8) dei voxel cerebrali validi usate per stimare i parametri e applicare la normalizzazione.   
 - seg.nii.gz: la maschera di segmentazione del tumore (copiata per comodità quando presente per quel paziente).
 
-link --> https://drive.google.com/drive/folders/1B156_EM7Dd-z_cCUFpQQ8vcNkHauEmJ2?usp=sharing
+link v5 --> https://drive.google.com/drive/folders/1B156_EM7Dd-z_cCUFpQQ8vcNkHauEmJ2?usp=sharing
+
+link v6--> https://drive.google.com/drive/folders/1yb1gsQY499Ld6afDXqc_oRtg2grIVtsD?usp=sharing
+
+WhiteStripe v5 aveva un errore nella stima della sigma in T1/T1CE che creava 69 outlier, soprattutto nei centri 4, 6, 7, 8. L'ho corretto nella versione finale v6, che resta però meno coerente dello z-score in T1, T1CE e T2 per un limite del metodo.
+Quindi per i modelli usiamo N4 + z-score e teniamo WhiteStripe come confronto nella relazione.
+
+LIMITE PRINCIPALE
+WhiteStripe usa come unità di misura la variabilità della sola sostanza bianca, che è molto stretta. Così il valore del tessuto sano dipende dal contrasto tra sostanza grigia e bianca, che cambia da uno scanner all'altro: invece di rendere i centri confrontabili, WhiteStripe amplifica proprio queste differenze in T1 e T1CE.
