@@ -1,0 +1,25 @@
+Swin UNETR – modello per confronto e inferenza
+
+File:
+- best.pt → pesi migliori (epoca 27) --> https://drive.google.com/file/d/1e6mrs48rLD173sglgLdeCr4uetKEPgp1/view?usp=sharing
+- val_metrics_per_patient.csv / val_metrics_summary.csv → metriche sui 237 pazienti di validazione
+
+
+Caricamento:
+    model = SwinUNETR(in_channels=4, out_channels=4, feature_size=48)
+    ck = torch.load('best.pt', map_location='cuda', weights_only=False)
+    model.load_state_dict(ck['model']); model.eval()
+
+
+Input (deve essere identico al training):
+- dati normalized_scans (z-score), canali nell'ordine T1, T1CE, T2, FLAIR
+- CropForegroundd(select_fn=lambda x: x != 0, margin=2) + SpatialPadd a 96
+
+Inferenza:
+- sliding_window_inference, roi_size 96x96x96, sw_batch_size 2, overlap 0.5, poi argmax
+- output: 0 sfondo, 1 NCR, 2 ED, 3 ET → riconvertire 3 in 4 prima di salvare
+- maschere da riportare a 240x240x155 (togliere padding e crop), stesso header delle immagini
+
+
+Metriche (per confronto equo): Dice, IoU, HD, HD95 su WT (1+2+3), NCR, ED, ET,
+stessi 237 pazienti di validazione, checkpoint scelto su random.Random(42).sample(val_files, 50).
