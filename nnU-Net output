@@ -1,0 +1,39 @@
+DynUNet (stile nnU-Net) – modello per confronto e inferenza
+
+File:
+- best_metric.pt → pesi migliori (epoca 99, val_dice=0.8428)
+- val_metrics_per_patient.csv / val_metrics_summary.csv → metriche sui 237 pazienti di validazione
+
+Caricamento:
+    from monai.networks.nets import DynUNet
+    model = DynUNet(
+        spatial_dims=3,
+        in_channels=4,
+        out_channels=4,
+        kernel_size=[[3, 3, 3]] * 5,
+        strides=[[1, 1, 1], [2, 2, 2], [2, 2, 2], [2, 2, 2], [2, 2, 2]],
+        upsample_kernel_size=[[2, 2, 2]] * 4,
+        filters=[32, 64, 128, 256, 320],
+        norm_name='instance',
+        deep_supervision=False,
+        res_block=True,
+    ).to(device)
+    ck = torch.load('best_metric.pt', map_location=device, weights_only=False)
+    model.load_state_dict(ck['model'])
+    model.eval()
+
+Input (deve essere identico al training):
+- volumi da preprocessed_cropped/with_seg/, canali nell'ordine T1, T1CE, T2, FLAIR
+- DivisiblePadd(k=16) (nessun CropForegroundd aggiuntivo al test, già croppati nel dataset)
+
+Inferenza:
+- sliding_window_inference, roi_size 128x128x128, sw_batch_size 1, overlap 0.5, poi argmax
+- output: 0 sfondo, 1 NCR, 2 ED, 3 ET → riconvertire 3 in 4 prima di salvare
+- post-processing: opzionale (rimozione componenti connesse < 50 voxel)
+- nota affine/header: riapplicare header/affine originale del volume e riportare a 240x240x155 se serve il confronto diretto con le maschere full-size
+
+Metriche sui 237 pazienti di validazione (Dice / IoU / HD / HD95):
+- WT  (1+2+3): Dice 0.9234±0.0802 | IoU 0.8658±0.1119 | HD 19.75±18.95 | HD95 5.80±9.40
+- NCR (1):     Dice 0.7881±0.2590 | IoU 0.7079±0.2759 | HD 10.24±11.34 | HD95 5.13±8.26 (n=230)
+- ED  (2):     Dice 0.8456±0.1415 | IoU 0.7537±0.1773 | HD 20.09±18.13 | HD95 5.94±9.82
+- ET  (3):     Dice 0.8514±0.1982 | IoU 0.7765±0.2097 | HD  9.70±11.94 | HD95 3.86±9.50 (n=231)
